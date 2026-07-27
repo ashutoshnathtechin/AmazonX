@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<section class="checkout-section">
+    <h1>Checkout</h1>
+
+    <div class="checkout-layout">
+        <div class="checkout-form-wrap">
+            <div class="checkout-card">
+                <h2><i class="fas fa-map-marker-alt"></i> Delivery Address</h2>
+                <form method="POST" action="{{ url_for('place_order') }}" class="checkout-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fullname">Full Name</label>
+                            <input type="text" id="fullname" name="fullname" value="{{ current_user }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone" placeholder="+1 (555) 000-0000" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Street Address</label>
+                        <input type="text" id="address" name="address" placeholder="123 Main Street" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="city">City</label>
+                            <input type="text" id="city" name="city" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="zip">ZIP Code</label>
+                            <input type="text" id="zip" name="zip" required>
+                        </div>
+                    </div>
+
+                    <h2 class="section-gap"><i class="fas fa-credit-card"></i> Payment Method</h2>
+                    <div class="payment-options">
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="card" checked>
+                            <span><i class="fas fa-credit-card"></i> Credit / Debit Card</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="cod">
+                            <span><i class="fas fa-money-bill-wave"></i> Cash on Delivery</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-buy btn-block btn-lg">
+                        <i class="fas fa-lock"></i> Place Your Order — ${{ "%.2f"|format(total) }}
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="checkout-summary">
+            <div class="summary-box">
+                <h3>Order Summary</h3>
+                {% for item in items %}
+                <div class="checkout-item">
+                    <img src="{{ item.image }}" alt="{{ item.name }}">
+                    <div>
+                        <p class="checkout-item-name">{{ item.name }}</p>
+                        <p class="checkout-item-qty">Qty: {{ item.qty }}</p>
+                    </div>
+                    <span class="checkout-item-price">${{ "%.2f"|format(item.line_total) }}</span>
+                </div>
+                {% endfor %}
+                <hr>
+                <div class="summary-line">
+                    <span>Subtotal</span>
+                    <span>${{ "%.2f"|format(total) }}</span>
+                </div>
+                <div class="summary-line">
+                    <span>Shipping</span>
+                    <span class="free-tag">FREE</span>
+                </div>
+                <div class="summary-line total">
+                    <span>Order Total</span>
+                    <strong>${{ "%.2f"|format(total) }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

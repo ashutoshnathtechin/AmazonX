@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-slider">
+        <div class="hero-slide active">
+            <div class="hero-content">
+                <span class="hero-tag">Summer Sale</span>
+                <h1>Up to 40% Off on Electronics</h1>
+                <p>Premium gadgets at unbeatable prices. Free delivery on orders over $50.</p>
+                <a href="#products" class="btn btn-primary btn-lg">Shop Now</a>
+            </div>
+            <div class="hero-visual">
+                <img src="https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=600&h=400&fit=crop" alt="Electronics sale">
+            </div>
+        </div>
+    </div>
+    <div class="hero-dots">
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+    </div>
+</section>
+
+<section class="promo-strip">
+    <div class="promo-card">
+        <i class="fas fa-truck"></i>
+        <div>
+            <strong>Free Delivery</strong>
+            <span>On orders over $50</span>
+        </div>
+    </div>
+    <div class="promo-card">
+        <i class="fas fa-undo"></i>
+        <div>
+            <strong>Easy Returns</strong>
+            <span>30-day return policy</span>
+        </div>
+    </div>
+    <div class="promo-card">
+        <i class="fas fa-shield-alt"></i>
+        <div>
+            <strong>Secure Payment</strong>
+            <span>100% protected checkout</span>
+        </div>
+    </div>
+    <div class="promo-card">
+        <i class="fas fa-headset"></i>
+        <div>
+            <strong>24/7 Support</strong>
+            <span>Dedicated customer care</span>
+        </div>
+    </div>
+</section>
+
+<section class="deals-banner">
+    <div class="deals-inner">
+        <div class="deals-text">
+            <h2><i class="fas fa-bolt"></i> Lightning Deals</h2>
+            <p>Limited time offers — grab them before they're gone!</p>
+        </div>
+        <div class="countdown">
+            <span>Ends in</span>
+            <div class="countdown-timer" id="countdown">02:45:30</div>
+        </div>
+    </div>
+</section>
+
+<section class="products-section" id="products">
+    <div class="section-header">
+        <h2>
+            {% if search_query %}
+            Search results for "{{ search_query }}"
+            {% elif active_category %}
+            {{ active_category }}
+            {% else %}
+            Recommended for You
+            {% endif %}
+        </h2>
+        <span class="product-count">{{ products|length }} products</span>
+    </div>
+
+    {% if products %}
+    <div class="products-grid">
+        {% for product in products %}
+        <article class="product-card" data-product-id="{{ product.id }}">
+            <div class="product-badge">{{ product.badge }}</div>
+            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-image-link">
+                <div class="product-image">
+                    <img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy">
+                </div>
+            </a>
+            <div class="product-info">
+                <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-title">
+                    {{ product.name }}
+                </a>
+                <div class="product-rating">
+                    <span class="stars">
+                        {% for i in range(5) %}
+                        <i class="fas fa-star"></i>
+                        {% endfor %}
+                    </span>
+                    <span class="rating-count">{{ product.rating }} ({{ product.reviews }})</span>
+                </div>
+                <div class="product-price">
+                    <span class="price-current">${{ "%.2f"|format(product.price) }}</span>
+                    {% if product.original_price > product.price %}
+                    <span class="price-original">${{ "%.2f"|format(product.original_price) }}</span>
+                    <span class="price-save">{{ ((1 - product.price / product.original_price) * 100)|int }}% off</span>
+                    {% endif %}
+                </div>
+                <p class="product-delivery"><i class="fas fa-truck"></i> FREE delivery by Wed, Jul 30</p>
+                <div class="product-actions">
+                    <button class="btn btn-cart add-to-cart-btn" data-id="{{ product.id }}">
+                        <i class="fas fa-cart-plus"></i> Add to Cart
+                    </button>
+                    <a href="{{ url_for('buy_now', product_id=product.id) }}" class="btn btn-buy">
+                        <i class="fas fa-bolt"></i> Buy Now
+                    </a>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-search"></i>
+        <h3>No products found</h3>
+        <p>Try a different search or browse all categories.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Browse All Products</a>
+    </div>
+    {% endif %}
+</section>
+
+<section class="categories-section">
+    <h2>Shop by Category</h2>
+    <div class="categories-grid">
+        {% for cat in categories %}
+        <a href="{{ url_for('index', category=cat) }}" class="category-card">
+            <i class="fas fa-{% if cat == 'Electronics' %}laptop{% elif cat == 'Fashion' %}tshirt{% elif cat == 'Sports' %}running{% elif cat == 'Beauty' %}spa{% else %}home{% endif %}"></i>
+            <span>{{ cat }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Countdown timer
+    const countdownEl = document.getElementById('countdown');
+    if (countdownEl) {
+        let totalSeconds = 2 * 3600 + 45 * 60 + 30;
+        setInterval(() => {
+            if (totalSeconds <= 0) return;
+            totalSeconds--;
+            const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+            const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+            const s = String(totalSeconds % 60).padStart(2, '0');
+            countdownEl.textContent = `${h}:${m}:${s}`;
+        }, 1000);
+    }
+</script>
+{% endblock %}

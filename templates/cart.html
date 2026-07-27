@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart{% endblock %}
+
+{% block content %}
+<section class="cart-section">
+    <h1>Shopping Cart</h1>
+
+    {% if items %}
+    <div class="cart-layout">
+        <div class="cart-items">
+            {% for item in items %}
+            <div class="cart-item" data-product-id="{{ item.id }}">
+                <a href="{{ url_for('product_detail', product_id=item.id) }}" class="cart-item-image">
+                    <img src="{{ item.image }}" alt="{{ item.name }}">
+                </a>
+                <div class="cart-item-details">
+                    <a href="{{ url_for('product_detail', product_id=item.id) }}" class="cart-item-title">{{ item.name }}</a>
+                    <span class="cart-item-badge">{{ item.badge }}</span>
+                    <p class="cart-item-stock"><i class="fas fa-check-circle"></i> In Stock</p>
+                    <div class="cart-item-actions">
+                        <div class="qty-selector">
+                            <label>Qty:</label>
+                            <select class="cart-qty-select" data-id="{{ item.id }}">
+                                {% for i in range(1, 11) %}
+                                <option value="{{ i }}" {% if i == item.qty %}selected{% endif %}>{{ i }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button class="cart-remove-btn" data-id="{{ item.id }}">Delete</button>
+                    </div>
+                </div>
+                <div class="cart-item-price">
+                    <span class="price-current">${{ "%.2f"|format(item.line_total) }}</span>
+                    {% if item.qty > 1 %}
+                    <span class="price-unit">${{ "%.2f"|format(item.price) }} each</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="cart-summary">
+            <div class="summary-box">
+                <p class="summary-subtotal">
+                    Subtotal ({{ items|length }} item{{ 's' if items|length > 1 else '' }}):
+                    <strong id="cartTotal">${{ "%.2f"|format(total) }}</strong>
+                </p>
+                <a href="{{ url_for('checkout') }}" class="btn btn-buy btn-block btn-lg">Proceed to Checkout</a>
+                <a href="{{ url_for('index') }}" class="continue-shopping">Continue Shopping</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-shopping-cart"></i>
+        <h3>Your cart is empty</h3>
+        <p>Looks like you haven't added anything yet.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Start Shopping</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.querySelectorAll('.cart-qty-select').forEach(select => {
+        select.addEventListener('change', async () => {
+            const res = await updateCart(select.dataset.id, parseInt(select.value));
+            if (res.success) {
+                document.getElementById('cartTotal').textContent = '$' + res.total.toFixed(2);
+                updateCartBadge(res.cart_count);
+                location.reload();
+            }
+        });
+    });
+
+    document.querySelectorAll('.cart-remove-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const res = await removeFromCart(btn.dataset.id);
+            if (res.success) {
+                btn.closest('.cart-item').remove();
+                updateCartBadge(res.cart_count);
+                if (res.cart_count === 0) location.reload();
+                else {
+                    document.getElementById('cartTotal').textContent = '$' + res.total.toFixed(2);
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ShopZone{% endblock %} | Online Shopping</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amazon+Ember:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Top Header -->
+    <header class="header">
+        <div class="header-top">
+            <a href="{{ url_for('index') }}" class="logo">
+                <i class="fas fa-shopping-bag"></i>
+                <span>Shop<span class="logo-accent">Zone</span></span>
+            </a>
+
+            <form class="search-bar" action="{{ url_for('index') }}" method="GET">
+                <select name="category" class="search-category" aria-label="Search category">
+                    <option value="">All</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if active_category|default('') == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+                <input type="text" name="search" placeholder="Search ShopZone" value="{{ search_query|default('') }}">
+                <button type="submit" aria-label="Search"><i class="fas fa-search"></i></button>
+            </form>
+
+            <div class="header-actions">
+                <div class="header-account">
+                    {% if current_user %}
+                    <span class="hello-text">Hello, {{ current_user.split(' ')[0] }}</span>
+                    <a href="{{ url_for('logout') }}" class="account-link">Sign Out</a>
+                    {% else %}
+                    <span class="hello-text">Hello, sign in</span>
+                    <a href="{{ url_for('login') }}" class="account-link">Account & Lists</a>
+                    {% endif %}
+                </div>
+
+                <a href="{{ url_for('cart') }}" class="cart-link">
+                    <div class="cart-icon-wrap">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-badge" id="cartBadge">{{ cart_count }}</span>
+                    </div>
+                    <span>Cart</span>
+                </a>
+            </div>
+        </div>
+
+        <nav class="header-nav">
+            <a href="{{ url_for('index') }}" class="nav-item"><i class="fas fa-bars"></i> All</a>
+            {% for cat in categories %}
+            <a href="{{ url_for('index', category=cat) }}" class="nav-item">{{ cat }}</a>
+            {% endfor %}
+            <a href="{{ url_for('index', category='') }}" class="nav-item deal">Today's Deals</a>
+            {% if not current_user %}
+            <a href="{{ url_for('signup') }}" class="nav-item nav-signup">Create Account</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}" data-flash>
+            <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+            {{ message }}
+            <button class="flash-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <a href="#top" class="back-to-top">Back to top</a>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Get to Know Us</h4>
+                <a href="#">About ShopZone</a>
+                <a href="#">Careers</a>
+                <a href="#">Press Releases</a>
+            </div>
+            <div class="footer-col">
+                <h4>Make Money with Us</h4>
+                <a href="#">Sell on ShopZone</a>
+                <a href="#">Become an Affiliate</a>
+                <a href="#">Advertise Your Products</a>
+            </div>
+            <div class="footer-col">
+                <h4>Let Us Help You</h4>
+                <a href="#">Your Account</a>
+                <a href="#">Returns Centre</a>
+                <a href="#">Help</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="footer-logo">
+                <i class="fas fa-shopping-bag"></i> ShopZone
+            </div>
+            <p>&copy; 2026 ShopZone. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast"></div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
