@@ -29,7 +29,7 @@ python app.py
 
 ### 3. Open in browser
 
-Visit **http://127.0.0.1:5000**
+Visit **https://amazon-x-gamma.vercel.app/**
 
 ## Pages
 
